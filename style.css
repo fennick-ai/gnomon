@@ -1,0 +1,49 @@
+:root{--bg:#171410;--panel:#241f19;--panel2:#31291f;--ink:#efe6d2;--dim:#a29579;--line:#4a3f2e;--brass:#d9a441;--sun:#ffcf4a;--shade:#6aa0c8;--red:#e0603f;--green:#7cc27a;--plate:#e8dcbc}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Palatino Linotype",Palatino,Georgia,"DejaVu Serif",serif}
+header{display:flex;align-items:center;gap:12px;padding:8px 14px;background:#0f0d0a;border-bottom:1px solid var(--line);flex-wrap:wrap;position:sticky;top:0;z-index:5}
+.logo{font:700 20px/1 Georgia,serif;letter-spacing:.3em;color:var(--brass)}
+nav{display:flex;gap:4px;flex-wrap:wrap}
+nav button{background:transparent;color:var(--dim);border:1px solid var(--line);padding:3px 11px;border-radius:3px;cursor:pointer;font:15px Georgia,serif}
+nav button.on{background:var(--brass);color:#241705;border-color:var(--brass)}
+#aboutb{margin-left:auto;background:none;border:1px solid var(--line);color:var(--dim);width:30px;height:28px;border-radius:50%;cursor:pointer}
+main{max-width:1200px;margin:0 auto;padding:14px}
+.row{display:flex;gap:16px;align-items:flex-start}
+.left{flex:1;min-width:0}
+.side{width:340px;flex:none;display:flex;flex-direction:column;gap:10px}
+.box{background:var(--panel);border:1px solid var(--line);padding:10px 12px;border-radius:4px}
+.box h3{margin:0 0 4px;font:700 12px Georgia,serif;letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
+.box h2{margin:0 0 2px;font-size:22px;color:var(--brass)}
+.box p{margin:.3em 0}
+.small{font-size:13px;color:var(--dim)}
+canvas.cv{display:block;width:100%;background:var(--panel);border:1px solid var(--line);border-radius:4px;touch-action:none}
+.btn,.tools button{background:var(--panel2);border:1px solid var(--line);color:var(--ink);padding:5px 11px;border-radius:3px;cursor:pointer;font:15px Georgia,serif}
+.btn:hover,.tools button:hover{border-color:var(--brass)}
+.btn.pri{background:var(--brass);color:#241705;border-color:var(--brass);font-weight:700}
+.btn.big{font-size:19px;padding:9px 22px}
+.btn:disabled{opacity:.35;cursor:default}
+.tools{display:flex;gap:5px;flex-wrap:wrap;margin:6px 0}
+.tools button.on{background:var(--sun);color:#241705;border-color:var(--sun)}
+.lvs{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:8px}
+.lvs button{min-width:38px;background:var(--panel2);border:1px solid var(--line);color:var(--ink);border-radius:3px;cursor:pointer;padding:3px 7px;font:14px Georgia,serif}
+.lvs button small{display:block;font-size:10px;letter-spacing:1px;color:var(--sun);height:11px}
+.lvs button.on{border-color:var(--brass);background:#3d3015}
+.stars{color:var(--sun);letter-spacing:2px;font-size:20px}
+label.sl{display:block;font-size:13px;color:var(--dim);margin:6px 0 0}
+label.sl b{color:var(--ink);font-weight:normal;float:right}
+input[type=range]{width:100%;accent-color:var(--brass)}
+select,input[type=number]{background:var(--panel2);color:var(--ink);border:1px solid var(--line);border-radius:3px;padding:3px 6px;font:15px Georgia,serif}
+.chips{display:flex;gap:4px;flex-wrap:wrap;margin:6px 0}
+.chip{border:1px solid var(--line);border-radius:3px;padding:2px 8px;cursor:pointer;background:var(--panel2);font-size:15px;min-width:42px;text-align:center}
+.chip.done{border-color:var(--brass);background:#3d3015}.chip.on{outline:2px solid var(--ink)}
+.chip.g{border-color:var(--green);background:#1e3a1e}.chip.r{border-color:var(--red);background:#44201a}
+table.t{border-collapse:collapse;width:100%;font-size:14px}table.t td,table.t th{border-bottom:1px solid var(--line);padding:2px 6px;text-align:right}table.t th{color:var(--dim);font-weight:normal}
+.ok{color:var(--green)}.bad{color:var(--red)}
+.ov{position:fixed;inset:0;background:rgba(10,8,5,.86);display:flex;align-items:center;justify-content:center;z-index:20}
+.ov[hidden]{display:none}
+.card{background:var(--panel);border:1px solid var(--brass);border-radius:6px;padding:18px 22px;max-width:640px;max-height:90vh;overflow:auto}
+.tcard{text-align:center}.tlogo{font:700 44px Georgia,serif;letter-spacing:.35em;color:var(--brass)}.tag{font-style:italic;color:var(--ink);font-size:18px}
+.learn{max-width:760px;margin:0 auto}.learn h2{color:var(--brass)}.learn code{background:var(--panel2);padding:1px 5px;border-radius:3px}
+@media(max-width:860px){.row{flex-direction:column;align-items:stretch}.side{width:100%}main{padding:8px}}
+.box:empty{display:none}
+.stars,.lvs small{font-family:"Segoe UI Symbol","Noto Sans Symbols2","DejaVu Sans",sans-serif}
