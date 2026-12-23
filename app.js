@@ -82,7 +82,7 @@ const SCRIBE=[
  {name:'Edinburgh watch',phi:56,lon:-3.2,N:45,i:0,a:0,civil:true,range:[8,16],note:'The watch shows zone time, not sun time. You are 13 minutes of longitude west of the zone meridian, and it is February, when the sun runs slow. Read the correction in the Sun panel.'},
  {name:'South wall',phi:51.5,lon:-0.1,N:170,i:90,a:180,civil:false,range:[7,17],note:'A south-facing wall. Notice where the noon line goes, and how the hours bunch.'},
  {name:'Decliner',phi:51.5,lon:-0.1,N:175,i:90,a:215,civil:true,range:[8,17],note:'The wall faces 35° west of south, so the morning hours come early on one side and the afternoon is lit late on the other. The watch is zone time.'},
- {name:'Leaning slate',phi:48,lon:7.7,N:100,i:55,a:160,civil:true,range:[8,17],note:'A slate leaning back at 55°, turned slightly east of south, in Strasbourg (zone UTC+1, the sun runs 31 minutes behind the zone clock before the equation of time).'},
+ {name:'Leaning slate',phi:48,lon:7.7,N:100,i:30,a:200,civil:true,range:[8,17],note:'A slate tilted 30° from flat, facing a little west of south, in Strasbourg (zone UTC+1, the sun runs 31 minutes behind the zone clock before the equation of time).'},
  {name:'North wall, south hemisphere',phi:-34,lon:151.2,N:172,i:90,a:0,civil:true,range:[7,17],note:'Sydney. The sun crosses the northern sky, so the dial goes on a north-facing wall and the style points to the south celestial pole. Zone time UTC+10.'},
  {name:'Morning wall',phi:64.1,lon:-21.9,N:150,i:90,a:125,civil:true,range:[4,13],note:'Reykjavik, a wall facing south-east (bearing 125°). The sun leaves it by early afternoon, and the lines are bunched on one side. Iceland keeps UTC all year.'}
 ];
@@ -109,7 +109,7 @@ function Scribe(root){
     const corr=LV.civil?G.corr(LV.N,LV.lon,zone):0;
     title.innerHTML='';title.append(h('h2',null,`${i+1}. ${LV.name}`),h('p',{class:'small'},LV.note),h('p',{class:'small'},`${Math.abs(LV.phi)}°${LV.phi>=0?'N':'S'} · ${G.dayName(LV.N)} · plate ${LV.i===0?'flat':LV.i===90?'vertical':'leaning '+LV.i+'°'}${LV.i>0?', facing '+LV.a+'°':''}`));
     sunBox.innerHTML='';sunBox.append(h('h3',null,'Sun'));
-    const lo=LV.civil?G.clock(4,LV.N,LV.lon,zone):4,hi=LV.civil?G.clock(20,LV.N,LV.lon,zone):20;tmin=lo;tmax=hi;
+    const lo=LV.civil?Math.ceil(G.clock(4,LV.N,LV.lon,zone)*60)/60:4,hi=LV.civil?Math.floor(G.clock(20,LV.N,LV.lon,zone)*60)/60:20;tmin=lo;tmax=hi;
     tSl=slider(LV.civil?'Watch (zone time)':'Sun time',lo,hi,1/60,LV.civil?G.clock(t,LV.N,LV.lon,zone):t,v=>G.fmtHour(v),v=>{t=LV.civil?G.apparent(v,LV.N,LV.lon,zone):v;draw()});
     infoEl=h('div',{class:'small'});
     const nudge=h('div',{class:'tools'},...[['−10m',-10],['−1m',-1],['+1m',1],['+10m',10]].map(([l,m])=>h('button',{onclick:()=>{const cur=LV.civil?G.clock(t,LV.N,LV.lon,zone):t;let nv=Math.max(lo,Math.min(hi,cur+m/60));tSl.set(nv);t=LV.civil?G.apparent(nv,LV.N,LV.lon,zone):nv;draw()}},l)));

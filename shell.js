@@ -1,11 +1,11 @@
 (function(){
 const A=window.__app,{h,$}=A;
-const TABS=[['studio','Studio'],['scribe','Scribe'],['setup','Set up'],['castaway','Castaway'],['learn','Learn']];
+const TABS=[['studio','Studio'],['scribe','Scribe'],['setup','Set up'],['dialist','Dialist'],['castaway','Castaway'],['learn','Learn']];
 let cur=null,root=null;
 function show(name){
   cur=name;A.store.set('tab',name);const m=$('#main');if(root&&root._stop)root._stop();m.innerHTML='';root=h('div');m.append(root);
   document.querySelectorAll('#tabs button').forEach(b=>b.className=b.dataset.k===name?'on':'');
-  const f={studio:A.Studio,scribe:A.Scribe,setup:A.Setup,castaway:A.Castaway,learn:A.Learn}[name];
+  const f={studio:A.Studio,scribe:A.Scribe,setup:A.Setup,dialist:A.Dialist,castaway:A.Castaway,learn:A.Learn}[name];
   if(f)f(root);
 }
 TABS.forEach(([k,l])=>$('#tabs').append(h('button',{'data-k':k,onclick:()=>show(k)},l)));

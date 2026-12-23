@@ -165,6 +165,63 @@ function Castaway(root){
 }
 A.Castaway=Castaway;A.CAST=CAST;
 
+
+// ===================== DIALIST =====================
+const DIAL=[
+ {phi:52,i:0,a:0,note:'The simplest dial.'},
+ {phi:51.5,i:90,a:180,note:'A south wall.'},
+ {phi:51.5,i:90,a:210,note:'A wall that turns 30° west of south.'},
+ {phi:40.7,i:90,a:150,note:'New York, a wall 30° east of south.'},
+ {phi:-33.9,i:90,a:0,note:'Sydney, a north-facing wall: the style points down towards the south celestial pole.'},
+ {phi:48,i:30,a:200,note:'A slate tilted 30° from flat, facing a little west of south.'},
+ {phi:57,i:90,a:235,note:'Aberdeen, a wall 55° west of south: the style gets very low.'},
+ {phi:-37,i:20,a:30,note:'Melbourne, a slate tipped 20° from flat and facing 30° east of north.'}
+];
+function Dialist(root){
+  let lvIdx=store.get('dial_lv',0);const best=store.get('dial_best',{});
+  let LV,F,q,n,hIn,sIn,revealed,truth;
+  const cv=h('canvas',{class:'cv'});
+  const lvs=h('div',{class:'lvs'}),title=h('div',{class:'box'}),ans=h('div',{class:'box'}),out=h('div',{class:'box'});
+  root.append(h('div',{class:'row'},h('div',{class:'left'},lvs,cv),h('div',{class:'side'},title,ans,out)));
+  function setLevel(i){
+    lvIdx=i;store.set('dial_lv',i);LV=DIAL[i];revealed=false;out.innerHTML='';
+    n=G.normal(LV.i,LV.a);F=G.frame(n);q=G.styleDir(n,LV.phi);
+    const h0=Math.asin(Math.abs(G.dot(q,n)))/D;const sp=G.to2(F,q);truth={height:h0,sub:G.ang(sp)};
+    lvs.innerHTML='';DIAL.forEach((l,k)=>lvs.append(h('button',{class:k===i?'on':'',onclick:()=>setLevel(k)},h('small',null,best[k]?stars(best[k]):''),k+1)));
+    title.innerHTML='';title.append(h('h2',null,`${i+1}. Engrave the style`),h('p',{class:'small'},LV.note),
+      h('p',{class:'small'},`Latitude ${Math.abs(LV.phi)}°${LV.phi>=0?'N':'S'}. Plate ${LV.i===0?'flat':LV.i===90?'vertical':'tilted '+LV.i+'° from flat'}${LV.i>0?', facing bearing '+LV.a+'°':''}.`),
+      h('p',{class:'small'},'The style is a rod parallel to the earth’s axis. A dialist needs two numbers: how high it stands above the plate, and where it points when you look straight at the plate (the substyle line, in degrees clockwise from straight up on the plate, −180…180). The dial is drawn as you look at it.'));
+    hIn=h('input',{type:'number',step:0.1,style:'width:80px'});sIn=h('input',{type:'number',step:0.1,style:'width:80px'});
+    ans.innerHTML='';ans.append(h('h3',null,'Your numbers'),h('div',{class:'tools'},'Style height above plate',hIn,'°'),h('div',{class:'tools'},'Substyle direction',sIn,'° from up'),
+      h('div',{class:'tools'},h('button',{class:'btn pri',onclick:check},'Check'),h('button',{class:'btn',onclick:()=>{hIn.value=truth.height.toFixed(1);sIn.value=truth.sub.toFixed(1);check(true)}},'Show me')),
+      h('p',{class:'small'},'Hint: the style direction q is the polar axis (0, cos φ, sin φ), flipped if it would point into the wall. Its component along the plate’s normal is sin(height); the rest is the substyle.'));
+    draw();
+  }
+  function check(shown){
+    const hv=parseFloat(hIn.value),sv=parseFloat(sIn.value);if(isNaN(hv)||isNaN(sv)){out.innerHTML='<span class="bad">Enter both numbers.</span>';return}
+    revealed=true;const eh=Math.abs(hv-truth.height),es=Math.abs(G.angDiff(sv,truth.sub));
+    const w=Math.max(eh,LV.i===0||Math.abs(truth.height-90)<1?0:es);
+    const st=shown===true?0:(w<0.3?3:w<0.8?2:w<2?1:0);
+    if(st>(best[lvIdx]||0)){best[lvIdx]=st;store.set('dial_best',best);lvs.querySelectorAll('button')[lvIdx].firstChild.textContent=stars(st)}
+    out.innerHTML='';out.append(h('h3',null,'Result'),h('div',{class:'stars'},stars(st)),h('p',{class:'small'},`Height ${truth.height.toFixed(1)}° (you ${eh.toFixed(1)}° out). Substyle ${truth.sub.toFixed(1)}° (you ${es.toFixed(1)}° out).`),
+      lvIdx<DIAL.length-1&&st>0?h('button',{class:'btn',onclick:()=>setLevel(lvIdx+1)},'Next wall →'):'');
+    draw();
+  }
+  function draw(){
+    const lay=P.layout(F,q,LV.phi);const rays=[];
+    const sv=parseFloat(sIn&&sIn.value);
+    if(!isNaN(sv))rays.push({dir:[Math.sin(sv*D),Math.cos(sv*D)],col:'#a02a18',w:3,dash:[6,4],label:'you'});
+    const lines=revealed?[{H:0,col:'#7a1f12',w:2.2,label:'12'}]:[];
+    if(revealed){const d=truth.sub;rays.push({dir:[Math.sin(d*D),Math.cos(d*D)],col:'#1d5a1d',w:2.4,label:'sub'})}
+    const ex=(ctx,T,sc)=>{ // compass hint on plate: vertical reference
+      const o=T(0,0);ctx.strokeStyle='rgba(60,45,20,.35)';ctx.setLineDash([2,4]);ctx.beginPath();ctx.moveTo(o[0],o[1]-sc*1.4);ctx.lineTo(o[0],o[1]+sc*1.4);ctx.stroke();ctx.setLineDash([]);ctx.fillStyle='rgba(60,45,20,.6)';ctx.font='12px Georgia';ctx.fillText('up',o[0]+4,o[1]-sc*0.9)};
+    P.draw(cv,{F,q,phi:LV.phi,L:0.5,lay,lines,rays,extra:ex,h:Math.min(cv.clientWidth||560,560)});
+  }
+  root._redraw=draw;window.__dial={setLevel,truth:()=>truth,set:(a,b)=>{hIn.value=a;sIn.value=b},check,best:()=>best,n:()=>DIAL.length};
+  setLevel(Math.min(lvIdx,DIAL.length-1));
+}
+A.Dialist=Dialist;
+
 // ===================== LEARN =====================
 function Learn(root){
   const p=(...x)=>h('p',null,...x);
